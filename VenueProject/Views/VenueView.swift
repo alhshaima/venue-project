@@ -16,10 +16,43 @@ struct VenueView: View {
 
     @State private var searchText = ""
 
+    // The filters picked on the filter screen
+    @StateObject private var filters = FilterStore()
+
+    // Is the filter screen open?
+    @State private var showFilters = false
+
     private let venues = VenueData.venues
 
     // The shared list of saved venues
     @EnvironmentObject var favorites: FavoritesStore
+
+    // Venues that match the search text and the filters
+    private var filteredVenues: [Venue] {
+
+        let text = searchText.lowercased()
+
+        var list: [Venue] = []
+
+        for venue in venues {
+
+            let name = venue.name.lowercased()
+            let city = venue.location.lowercased()
+
+            // Empty search text matches every venue
+            var textMatches = true
+
+            if !text.isEmpty {
+                textMatches = name.contains(text) || city.contains(text)
+            }
+
+            if textMatches && filters.matches(venue) {
+                list.append(venue)
+            }
+        }
+
+        return list
+    }
 
     //Main View
 
@@ -41,6 +74,9 @@ struct VenueView: View {
             .foregroundStyle(Color.black)
             .preferredColorScheme(.light)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showFilters) {
+                FilterView(filters: filters)
+            }
         }
     }
 
@@ -72,7 +108,7 @@ struct VenueView: View {
                 .font(.system(size: 16))
 
             Button {
-                // Filter navigation will be implemented later.
+                showFilters = true
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 20))
@@ -100,7 +136,7 @@ struct VenueView: View {
             ScrollView(.vertical, showsIndicators: true) {
                 LazyVStack(spacing: 14) {
 
-                    ForEach(venues) { venue in
+                    ForEach(filteredVenues) { venue in
 
                         // Tapping a card opens the detail screen
                         NavigationLink {

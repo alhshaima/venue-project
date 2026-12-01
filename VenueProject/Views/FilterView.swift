@@ -3,24 +3,118 @@
 //  VenueProject
 
 import SwiftUI
+import Combine
+
+// Remembers the choices made on the filter screen
+class FilterStore: ObservableObject {
+
+    @Published var events: [EventType] = []
+    @Published var prices: [PriceTier] = []
+    @Published var amenities: [Amenity] = []
+    @Published var minGuests: Double = 0
+
+    // Does this venue pass every filter?
+    func matches(_ venue: Venue) -> Bool {
+
+        // Event type: needs at least one of the picked types
+        if events.isEmpty == false {
+
+            var found = false
+
+            for event in venue.eventTypes {
+                if events.contains(event) {
+                    found = true
+                }
+            }
+
+            if found == false {
+                return false
+            }
+        }
+
+        // Price
+        if prices.isEmpty == false {
+
+            if prices.contains(venue.priceTier) == false {
+                return false
+            }
+        }
+
+        // Amenities: needs every picked amenity
+        for amenity in amenities {
+
+            if venue.amenities.contains(amenity) == false {
+                return false
+            }
+        }
+
+        // Guest capacity
+        if Double(venue.capacity) < minGuests {
+            return false
+        }
+
+        return true
+    }
+
+    // Add the event if it is not picked, remove it if it is
+    func toggleEvent(_ event: EventType) {
+
+        if let index = events.firstIndex(of: event) {
+            events.remove(at: index)
+        } else {
+            events.append(event)
+        }
+    }
+
+    func togglePrice(_ price: PriceTier) {
+
+        if let index = prices.firstIndex(of: price) {
+            prices.remove(at: index)
+        } else {
+            prices.append(price)
+        }
+    }
+
+    func toggleAmenity(_ amenity: Amenity) {
+
+        if let index = amenities.firstIndex(of: amenity) {
+            amenities.remove(at: index)
+        } else {
+            amenities.append(amenity)
+        }
+    }
+
+    // Reset every choice
+    func clearAll() {
+
+        events = []
+        prices = []
+        amenities = []
+        minGuests = 0
+    }
+}
 
 struct FilterView: View {
 
-    // MARK: - Temporary Data
+    // The choices, shared with VenueView
+    @ObservedObject var filters: FilterStore
 
-    private let eventTypes = [
-        "Party",
-        "Wedding",
-        "Corporate",
-        "Meeting"
-    ]
+    // How many venues match the filters right now
+    private var venueCount: Int {
 
-    private let priceTiers = [
-        "$",
-        "$$",
-        "$$$",
-        "$$$$"
-    ]
+        var count = 0
+
+        for venue in VenueData.venues {
+            if filters.matches(venue) {
+                count += 1
+            }
+        }
+
+        return count
+    }
+
+    // Used to go back to the venue list
+    @Environment(\.dismiss) private var dismiss
 
     private let amenityColumns = [
         GridItem(.flexible(), alignment: .leading),
@@ -55,13 +149,13 @@ struct FilterView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 16)
             }
-
-            bottomTabBar
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white)
         .foregroundStyle(Color.black)
         .preferredColorScheme(.light)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     // MARK: - Header
@@ -70,13 +164,13 @@ struct FilterView: View {
 
         ZStack {
 
-            Text("Venues")
+            Text("Venue Filters")
                 .font(.system(size: 30, weight: .bold))
 
             HStack {
 
                 Button {
-                    // Back navigation will be added later
+                    dismiss()
                 } label: {
 
                     Image(systemName: "arrow.left")
@@ -85,15 +179,6 @@ struct FilterView: View {
                 .buttonStyle(.plain)
 
                 Spacer()
-
-                Button {
-                    // Filter functionality will be added later
-                } label: {
-
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 25))
-                }
-                .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 28)
@@ -109,26 +194,20 @@ struct FilterView: View {
 
             Spacer()
 
-            Button {
-                // Location selection will be added later
-            } label: {
+            HStack(spacing: 5) {
 
-                HStack(spacing: 5) {
+                Image(systemName: "mappin.and.ellipse")
 
-                    Image(systemName: "mappin.and.ellipse")
-
-                    Text("Detroit, MI")
-                }
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background {
-
-                    capsuleBackground(isSelected: true)
-                }
+                Text("Detroit, MI")
             }
-            .buttonStyle(.plain)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background {
+
+                capsuleBackground(isSelected: true)
+            }
 
             Spacer()
         }
@@ -144,12 +223,14 @@ struct FilterView: View {
 
             HStack(spacing: 10) {
 
-                ForEach(eventTypes, id: \.self) { event in
+                ForEach(EventType.allCases, id: \.self) { event in
 
                     filterCapsule(
-                        title: event,
-                        isSelected: event == "Wedding"
-                    )
+                        title: event.displayName,
+                        isSelected: filters.events.contains(event)
+                    ) {
+                        filters.toggleEvent(event)
+                    }
                 }
             }
         }
@@ -163,86 +244,26 @@ struct FilterView: View {
 
             sectionTitle("Guest Capacity")
 
-            HStack {
+            Slider(
+                value: $filters.minGuests,
+                in: 0...600,
+                step: 50
+            )
+            .tint(Color.gray)
 
-                Text("50")
+            if filters.minGuests == 0 {
 
-                Spacer()
+                Text("Any size")
+                    .font(.system(size: 16))
+                    .frame(maxWidth: .infinity)
 
-                Text("300+")
-            }
-            .font(.system(size: 16))
+            } else {
 
-            capacitySlider
-
-            Text("100-300 guests")
-                .font(.system(size: 16))
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    // MARK: - Capacity Slider UI
-
-    private var capacitySlider: some View {
-
-        GeometryReader { geometry in
-
-            let width = geometry.size.width
-
-            let lowerPosition = width * 0.25
-            let upperPosition = width * 0.76
-
-            ZStack(alignment: .leading) {
-
-                // Full slider track
-
-                Capsule()
-                    .fill(Color.gray.opacity(0.35))
-                    .frame(height: 5)
-
-                // Selected range
-
-                Capsule()
-                    .fill(Color.gray)
-                    .frame(
-                        width: upperPosition - lowerPosition,
-                        height: 5
-                    )
-                    .offset(x: lowerPosition)
-
-                // Lower handle
-
-                Circle()
-                    .fill(Color.white)
-                    .frame(width: 15, height: 15)
-                    .overlay {
-
-                        Circle()
-                            .stroke(Color.gray, lineWidth: 1.5)
-                    }
-                    .position(
-                        x: lowerPosition,
-                        y: geometry.size.height / 2
-                    )
-
-                // Upper handle
-
-                Circle()
-                    .fill(Color.white)
-                    .frame(width: 15, height: 15)
-                    .overlay {
-
-                        Circle()
-                            .stroke(Color.gray, lineWidth: 1.5)
-                    }
-                    .position(
-                        x: upperPosition,
-                        y: geometry.size.height / 2
-                    )
+                Text("At least \(Int(filters.minGuests)) guests")
+                    .font(.system(size: 16))
+                    .frame(maxWidth: .infinity)
             }
         }
-        .frame(height: 20)
-        .padding(.horizontal, 2)
     }
 
     // MARK: - Price Section
@@ -255,12 +276,14 @@ struct FilterView: View {
 
             HStack(spacing: 14) {
 
-                ForEach(priceTiers, id: \.self) { price in
+                ForEach(PriceTier.allCases, id: \.self) { price in
 
                     filterCapsule(
-                        title: price,
-                        isSelected: price == "$$"
-                    )
+                        title: price.displayName,
+                        isSelected: filters.prices.contains(price)
+                    ) {
+                        filters.togglePrice(price)
+                    }
                     .frame(maxWidth: 65)
                 }
 
@@ -283,55 +306,22 @@ struct FilterView: View {
                 spacing: 10
             ) {
 
-                amenityRow(
-                    title: "Catering",
-                    icon: "fork.knife",
-                    isSelected: true
-                )
+                ForEach(Amenity.allCases, id: \.self) { amenity in
 
-                amenityRow(
-                    title: "Bar area",
-                    icon: "wineglass",
-                    isSelected: false
-                )
-
-                amenityRow(
-                    title: "Outdoor space",
-                    icon: "tree",
-                    isSelected: false
-                )
-
-                amenityRow(
-                    title: "Parking",
-                    icon: "car",
-                    isSelected: true
-                )
-
-                amenityRow(
-                    title: "Equipment",
-                    icon: "speaker",
-                    isSelected: false
-                )
-
-                amenityRow(
-                    title: "Wi-Fi",
-                    icon: "wifi",
-                    isSelected: true
-                )
+                    amenityRow(amenity: amenity)
+                }
             }
         }
     }
 
     // MARK: - Amenity Row
 
-    private func amenityRow(
-        title: String,
-        icon: String,
-        isSelected: Bool
-    ) -> some View {
+    private func amenityRow(amenity: Amenity) -> some View {
 
-        Button {
-            // Amenity selection will be added later
+        let isSelected = filters.amenities.contains(amenity)
+
+        return Button {
+            filters.toggleAmenity(amenity)
         } label: {
 
             HStack(spacing: 6) {
@@ -343,11 +333,11 @@ struct FilterView: View {
                 )
                 .font(.system(size: 20))
 
-                Image(systemName: icon)
+                Image(systemName: amenity.iconName)
                     .font(.system(size: 18))
                     .frame(width: 20)
 
-                Text(title)
+                Text(amenity.displayName)
                     .font(.system(size: 16))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -375,11 +365,12 @@ struct FilterView: View {
 
     private func filterCapsule(
         title: String,
-        isSelected: Bool
+        isSelected: Bool,
+        action: @escaping () -> Void
     ) -> some View {
 
         Button {
-            // Filter selection will be added later
+            action()
         } label: {
 
             Text(title)
@@ -447,11 +438,12 @@ struct FilterView: View {
 
         VStack(spacing: 12) {
 
+            // Goes back to the list, which is already filtered
             Button {
-                // Apply filters will be added later
+                dismiss()
             } label: {
 
-                Text("Show 24 venues")
+                Text("Show \(venueCount) venues")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -465,8 +457,9 @@ struct FilterView: View {
             }
             .buttonStyle(.plain)
 
+            // Resets every choice
             Button {
-                // Clear filters will be added later
+                filters.clearAll()
             } label: {
 
                 Text("Clear all")
@@ -486,87 +479,10 @@ struct FilterView: View {
         .padding(.horizontal, 12)
         .padding(.top, 4)
     }
-
-    // MARK: - Bottom Navigation Bar
-
-    private var bottomTabBar: some View {
-
-        HStack(spacing: 0) {
-
-            tabItem(
-                title: "Discover",
-                icon: "house.fill"
-            )
-
-            tabItem(
-                title: "Search",
-                icon: "magnifyingglass"
-            )
-
-            tabItem(
-                title: "Map",
-                icon: "map"
-            )
-
-            tabItem(
-                title: "Saved",
-                icon: "heart"
-            )
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 8)
-        .background {
-
-            Capsule()
-                .fill(Color.gray.opacity(0.07))
-                .shadow(
-                    color: Color.black.opacity(0.06),
-                    radius: 6,
-                    x: 0,
-                    y: 3
-                )
-        }
-        .overlay {
-
-            Capsule()
-                .stroke(
-                    Color.gray.opacity(0.15),
-                    lineWidth: 0.5
-                )
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
-    }
-
-    // MARK: - Navigation Tab Item
-
-    private func tabItem(
-        title: String,
-        icon: String
-    ) -> some View {
-
-        Button {
-            // Navigation will be added later
-        } label: {
-
-            VStack(spacing: 4) {
-
-                Image(systemName: icon)
-                    .font(.system(size: 23))
-
-                Text(title)
-                    .font(.system(size: 10, weight: .medium))
-            }
-            .frame(maxWidth: .infinity)
-            .foregroundStyle(Color.black)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 // MARK: - Preview
 
 #Preview {
-    FilterView()
+    FilterView(filters: FilterStore())
 }
