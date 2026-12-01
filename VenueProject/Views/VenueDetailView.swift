@@ -12,6 +12,9 @@ struct VenueDetailView: View {
 
     @State private var currentImageIndex = 0
 
+    // Used to go back to the previous screen
+    @Environment(\.dismiss) private var dismiss
+
     //Main View
 
     var body: some View {
@@ -48,8 +51,6 @@ struct VenueDetailView: View {
                 maxHeight: .infinity
             )
             .layoutPriority(1)
-
-            bottomTabBar
         }
         .frame(
             maxWidth: .infinity,
@@ -58,6 +59,8 @@ struct VenueDetailView: View {
         .background(Color.white)
         .foregroundStyle(Color.black)
         .preferredColorScheme(.light)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     //Header
@@ -66,7 +69,7 @@ struct VenueDetailView: View {
         HStack {
 
             Button {
-                // Back navigation will be implemented later.
+                dismiss()
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 23))
@@ -354,80 +357,6 @@ struct VenueDetailView: View {
         }
         .buttonStyle(.plain)
         .padding(.top, 5)
-    }
-
-    //Bottom Navigation
-
-    private var bottomTabBar: some View {
-        HStack(spacing: 0) {
-
-            tabItem(
-                title: "Home",
-                icon: "house.fill"
-            )
-
-            tabItem(
-                title: "Search",
-                icon: "magnifyingglass"
-            )
-
-            tabItem(
-                title: "Map",
-                icon: "map"
-            )
-
-            tabItem(
-                title: "Saved",
-                icon: "heart"
-            )
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 8)
-        .background(
-            Capsule()
-                .fill(Color.gray.opacity(0.07))
-                .shadow(
-                    color: Color.black.opacity(0.06),
-                    radius: 6,
-                    x: 0,
-                    y: 3
-                )
-        )
-        .overlay(
-            Capsule()
-                .stroke(
-                    Color.gray.opacity(0.15),
-                    lineWidth: 0.5
-                )
-        )
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
-    }
-
-    //Tab Item
-
-    private func tabItem(
-        title: String,
-        icon: String
-    ) -> some View {
-
-        Button {
-            // Tab navigation will be implemented later.
-        } label: {
-
-            VStack(spacing: 4) {
-
-                Image(systemName: icon)
-                    .font(.system(size: 23))
-
-                Text(title)
-                    .font(.system(size: 10, weight: .medium))
-            }
-            .foregroundStyle(.black)
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
     }
 }
 

@@ -21,23 +21,24 @@ struct VenueView: View {
     //Main View
 
     var body: some View {
-        VStack(spacing: 0) {
+        NavigationStack {
+            VStack(spacing: 0) {
 
-            header
+                header
 
-            searchBar
+                searchBar
 
-            venueList
-
-            bottomTabBar
+                venueList
+            }
+            .frame(
+                maxWidth: .infinity,
+                maxHeight: .infinity
+            )
+            .background(Color.white)
+            .foregroundStyle(Color.black)
+            .preferredColorScheme(.light)
+            .toolbar(.hidden, for: .navigationBar)
         }
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity
-        )
-        .background(Color.white)
-        .foregroundStyle(Color.black)
-        .preferredColorScheme(.light)
     }
 
     //Header
@@ -97,7 +98,14 @@ struct VenueView: View {
                 LazyVStack(spacing: 14) {
 
                     ForEach(venues) { venue in
-                        venueCard(venue: venue)
+
+                        // Tapping a card opens the detail screen
+                        NavigationLink {
+                            VenueDetailView(venue: venue)
+                        } label: {
+                            venueCard(venue: venue)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -160,10 +168,6 @@ struct VenueView: View {
             RoundedRectangle(cornerRadius: 14)
                 .stroke(Color.black, lineWidth: 1)
         )
-        .contentShape(Rectangle())
-        .onTapGesture {
-            // Venue detail navigation will be implemented later.
-        }
     }
 
     //Venue Image
@@ -193,79 +197,6 @@ struct VenueView: View {
         .clipShape(
             RoundedRectangle(cornerRadius: 10)
         )
-    }
-
-    //Bottom Navigation
-
-    private var bottomTabBar: some View {
-        HStack(spacing: 0) {
-
-            tabItem(
-                title: "Home",
-                icon: "house.fill"
-            )
-
-            tabItem(
-                title: "Search",
-                icon: "magnifyingglass"
-            )
-
-            tabItem(
-                title: "Map",
-                icon: "map"
-            )
-
-            tabItem(
-                title: "Saved",
-                icon: "heart"
-            )
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 8)
-        .background(
-            Capsule()
-                .fill(Color.gray.opacity(0.07))
-                .shadow(
-                    color: Color.black.opacity(0.06),
-                    radius: 6,
-                    x: 0,
-                    y: 3
-                )
-        )
-        .overlay(
-            Capsule()
-                .stroke(
-                    Color.gray.opacity(0.15),
-                    lineWidth: 0.5
-                )
-        )
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
-    }
-
-    //Tab Item
-
-    private func tabItem(
-        title: String,
-        icon: String
-    ) -> some View {
-
-        Button {
-            // Tab navigation will be implemented later.
-        } label: {
-            VStack(spacing: 4) {
-
-                Image(systemName: icon)
-                    .font(.system(size: 23))
-
-                Text(title)
-                    .font(.system(size: 10, weight: .medium))
-            }
-            .foregroundStyle(.black)
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
     }
 }
 
