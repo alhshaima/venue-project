@@ -344,8 +344,8 @@ struct VenueDetailView: View {
 
     private var contactButton: some View {
 
-        Button {
-            // ContactView navigation will be implemented later.
+        NavigationLink {
+            ContactView(venue: venue)
         } label: {
 
             Text("Contact Venue")

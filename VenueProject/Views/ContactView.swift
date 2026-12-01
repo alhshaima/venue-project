@@ -6,6 +6,15 @@ import SwiftUI
 
 struct ContactView: View {
 
+    // The venue we are contacting
+    let venue: Venue
+
+    // Used to close this screen
+    @Environment(\.dismiss) private var dismiss
+
+    // Used to open the phone, mail and web apps
+    @Environment(\.openURL) private var openURL
+
     // MARK: - Main View
 
     var body: some View {
@@ -30,13 +39,13 @@ struct ContactView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 20)
             }
-
-            bottomTabBar
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white)
         .foregroundStyle(Color.black)
         .preferredColorScheme(.light)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     // MARK: - Header
@@ -46,7 +55,7 @@ struct ContactView: View {
         HStack {
 
             Button {
-                // Close functionality will be added later
+                dismiss()
             } label: {
 
                 Image(systemName: "xmark")
@@ -69,7 +78,7 @@ struct ContactView: View {
 
     private var contactTitle: some View {
 
-        Text("Contact The Masonic Temple")
+        Text("Contact \(venue.name)")
             .font(.system(size: 23, weight: .bold))
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -81,37 +90,84 @@ struct ContactView: View {
 
         VStack(spacing: 12) {
 
-            contactRow(
-                icon: "phone",
-                title: "Call",
-                subtitle: "(313) 832-7100"
-            ) {
-                // Phone call functionality later
+            // Phone (only if the venue has one)
+            if let phone = venue.phoneNumber {
+
+                contactRow(
+                    icon: "phone",
+                    title: "Call",
+                    subtitle: phone
+                ) {
+                    callVenue(phone: phone)
+                }
             }
 
-            contactRow(
-                icon: "envelope",
-                title: "Email",
-                subtitle: "events@themasonic.com"
-            ) {
-                // Email functionality later
+            // Email (only if the venue has one)
+            if let email = venue.email {
+
+                contactRow(
+                    icon: "envelope",
+                    title: "Email",
+                    subtitle: email
+                ) {
+                    openLink("mailto:\(email)")
+                }
             }
 
-            contactRow(
-                icon: "globe",
-                title: "Website",
-                subtitle: "www.themasonic.com"
-            ) {
-                // Website functionality later
+            // Website (only if the venue has one)
+            if let website = venue.website {
+
+                contactRow(
+                    icon: "globe",
+                    title: "Website",
+                    subtitle: website
+                ) {
+                    openLink(website)
+                }
             }
 
+            // Address (every venue has one)
             contactRow(
                 icon: "mappin.and.ellipse",
                 title: "Address",
-                subtitle: "500 Temple St, Detroit"
+                subtitle: venue.address
             ) {
-                // Address functionality later
+                openAddress()
             }
+        }
+    }
+
+    // MARK: - Open Links
+
+    // Keep only the numbers, then start a call
+    private func callVenue(phone: String) {
+
+        var numbers = ""
+
+        for character in phone {
+            if character.isNumber {
+                numbers.append(character)
+            }
+        }
+
+        openLink("tel:\(numbers)")
+    }
+
+    // Show the address in the Maps app
+    private func openAddress() {
+
+        let encoded = venue.address.addingPercentEncoding(
+            withAllowedCharacters: .urlQueryAllowed
+        ) ?? ""
+
+        openLink("https://maps.apple.com/?q=\(encoded)")
+    }
+
+    // Turn text into a link and open it
+    private func openLink(_ text: String) {
+
+        if let url = URL(string: text) {
+            openURL(url)
         }
     }
 
@@ -288,87 +344,10 @@ struct ContactView: View {
         )
         .accessibilityLabel("Map placeholder")
     }
-
-    // MARK: - Bottom Navigation Bar
-
-    private var bottomTabBar: some View {
-
-        HStack(spacing: 0) {
-
-            tabItem(
-                title: "Discover",
-                icon: "house.fill"
-            )
-
-            tabItem(
-                title: "Search",
-                icon: "magnifyingglass"
-            )
-
-            tabItem(
-                title: "Map",
-                icon: "map"
-            )
-
-            tabItem(
-                title: "Saved",
-                icon: "heart"
-            )
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 8)
-        .background {
-
-            Capsule()
-                .fill(Color.gray.opacity(0.07))
-                .shadow(
-                    color: Color.black.opacity(0.06),
-                    radius: 6,
-                    x: 0,
-                    y: 3
-                )
-        }
-        .overlay {
-
-            Capsule()
-                .stroke(
-                    Color.gray.opacity(0.15),
-                    lineWidth: 0.5
-                )
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
-    }
-
-    // MARK: - Navigation Tab Item
-
-    private func tabItem(
-        title: String,
-        icon: String
-    ) -> some View {
-
-        Button {
-            // Navigation functionality later
-        } label: {
-
-            VStack(spacing: 4) {
-
-                Image(systemName: icon)
-                    .font(.system(size: 23))
-
-                Text(title)
-                    .font(.system(size: 10, weight: .medium))
-            }
-            .frame(maxWidth: .infinity)
-            .foregroundStyle(Color.black)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 // MARK: - Preview
 
 #Preview {
-    ContactView()
+    ContactView(venue: VenueData.sampleVenue)
 }
