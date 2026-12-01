@@ -18,6 +18,9 @@ struct VenueView: View {
 
     private let venues = VenueData.venues
 
+    // The shared list of saved venues
+    @EnvironmentObject var favorites: FavoritesStore
+
     //Main View
 
     var body: some View {
@@ -154,9 +157,9 @@ struct VenueView: View {
             )
 
             Button {
-                // Favorites functionality will be implemented later.
+                favorites.toggle(venue)
             } label: {
-                Image(systemName: "heart")
+                Image(systemName: favorites.isSaved(venue) ? "heart.fill" : "heart")
                     .font(.system(size: 21))
                     .foregroundStyle(.black)
             }
@@ -204,4 +207,5 @@ struct VenueView: View {
 
 #Preview {
     VenueView()
+        .environmentObject(FavoritesStore())
 }

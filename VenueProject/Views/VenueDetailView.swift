@@ -15,6 +15,9 @@ struct VenueDetailView: View {
     // Used to go back to the previous screen
     @Environment(\.dismiss) private var dismiss
 
+    // The shared list of saved venues
+    @EnvironmentObject var favorites: FavoritesStore
+
     //Main View
 
     var body: some View {
@@ -79,9 +82,9 @@ struct VenueDetailView: View {
             Spacer()
 
             Button {
-                // Favorites functionality will be implemented later.
+                favorites.toggle(venue)
             } label: {
-                Image(systemName: "heart")
+                Image(systemName: favorites.isSaved(venue) ? "heart.fill" : "heart")
                     .font(.system(size: 24))
             }
             .buttonStyle(.plain)
@@ -364,4 +367,5 @@ struct VenueDetailView: View {
 
 #Preview {
     VenueDetailView(venue: VenueData.sampleVenue)
+        .environmentObject(FavoritesStore())
 }
