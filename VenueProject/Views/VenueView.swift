@@ -1,18 +1,15 @@
 //
 //  VenueView.swift
 //  VenueProject
-
-
 //
-//  VenueView.swift
-//  VenueFinder
+//  Detroit Haus
 //
 
 import SwiftUI
 
 struct VenueView: View {
 
-    //Properties
+    // MARK: - Properties
 
     @State private var searchText = ""
 
@@ -39,14 +36,16 @@ struct VenueView: View {
             let name = venue.name.lowercased()
             let city = venue.location.lowercased()
 
-            // Empty search text matches every venue
             var textMatches = true
 
             if !text.isEmpty {
-                textMatches = name.contains(text) || city.contains(text)
+
+                textMatches = name.contains(text)
+                    || city.contains(text)
             }
 
             if textMatches && filters.matches(venue) {
+
                 list.append(venue)
             }
         }
@@ -54,10 +53,12 @@ struct VenueView: View {
         return list
     }
 
-    //Main View
+    // MARK: - Main View
 
     var body: some View {
+
         NavigationStack {
+
             VStack(spacing: 0) {
 
                 header
@@ -70,49 +71,89 @@ struct VenueView: View {
                 maxWidth: .infinity,
                 maxHeight: .infinity
             )
-            .background(Color.white)
-            .foregroundStyle(Color.black)
+            .background(
+                AppTheme.background
+                    .ignoresSafeArea()
+            )
+            .foregroundStyle(AppTheme.primaryText)
             .preferredColorScheme(.light)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showFilters) {
+
                 FilterView(filters: filters)
             }
         }
     }
 
-    //Header
+    // MARK: - Header
 
     private var header: some View {
-        HStack {
+
+        VStack(alignment: .leading, spacing: 14) {
+
+            // Detroit Haus branding
+            HStack(spacing: 8) {
+
+                Image("detroit_haus_logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 0) {
+
+                    Text("Detroit")
+                        .font(.system(size: 17, weight: .bold))
+
+                    Text("Haus")
+                        .font(.system(size: 17, weight: .bold))
+                }
+                .foregroundStyle(AppTheme.espresso)
+
+                Spacer()
+            }
+
+            // Screen title
             Text("Venues")
                 .font(.system(size: 30, weight: .bold))
-
-            Spacer()
+                .foregroundStyle(AppTheme.espresso)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .padding(.top, 15)
-        .padding(.bottom, 15)
+        .padding(.top, 10)
+        .padding(.bottom, 12)
     }
 
-    //Search Bar
+    // MARK: - Search Bar
 
     private var searchBar: some View {
+
         HStack(spacing: 12) {
 
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 18))
-                .foregroundStyle(.gray)
+                .foregroundStyle(AppTheme.espresso)
 
-            TextField("Search venues", text: $searchText)
-                .textFieldStyle(.plain)
-                .font(.system(size: 16))
+            TextField(
+                "Search venues",
+                text: $searchText,
+                prompt: Text("Search venues")
+                    .foregroundStyle(AppTheme.secondaryText)
+            )
+            .textFieldStyle(.plain)
+            .font(.system(size: 16))
+            .foregroundStyle(AppTheme.espresso)
+            .tint(AppTheme.terracotta)
 
             Button {
+
                 showFilters = true
+
             } label: {
-                Image(systemName: "line.3.horizontal.decrease")
+
+                Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 20))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppTheme.espresso)
             }
             .buttonStyle(.plain)
         }
@@ -120,46 +161,56 @@ struct VenueView: View {
         .padding(.vertical, 13)
         .background(
             Capsule()
-                .fill(Color.gray.opacity(0.08))
+                .fill(AppTheme.inputBackground)
         )
         .overlay(
             Capsule()
-                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                .stroke(
+                    AppTheme.border,
+                    lineWidth: 0.8
+                )
         )
         .padding(.horizontal, 20)
         .padding(.bottom, 15)
     }
 
-    //Venue List
+    // MARK: - Venue List
 
     private var venueList: some View {
-            ScrollView(.vertical, showsIndicators: true) {
-                LazyVStack(spacing: 14) {
 
-                    ForEach(filteredVenues) { venue in
+        ScrollView(.vertical, showsIndicators: true) {
 
-                        // Tapping a card opens the detail screen
-                        NavigationLink {
-                            VenueDetailView(venue: venue)
-                        } label: {
-                            venueCard(venue: venue)
-                        }
-                        .buttonStyle(.plain)
+            LazyVStack(spacing: 14) {
+
+                ForEach(filteredVenues) { venue in
+
+                    // Tapping a card opens the detail screen
+                    NavigationLink {
+
+                        VenueDetailView(venue: venue)
+
+                    } label: {
+
+                        venueCard(venue: venue)
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 15)
             }
-            .frame(
-                maxWidth: .infinity,
-                maxHeight: .infinity
-            )
-            .layoutPriority(1)
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 15)
         }
+        .frame(
+            maxWidth: .infinity,
+            maxHeight: .infinity
+        )
+        .layoutPriority(1)
+    }
 
-    //Venue Card
+    // MARK: - Venue Card
 
     private func venueCard(venue: Venue) -> some View {
+
         HStack(alignment: .top, spacing: 12) {
 
             venueImage(venue: venue)
@@ -168,50 +219,76 @@ struct VenueView: View {
 
                 Text(venue.name)
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppTheme.espresso)
 
                 Text(venue.location)
                     .font(.system(size: 13))
-                    .foregroundStyle(.gray)
+                    .foregroundStyle(AppTheme.secondaryText)
 
                 HStack(spacing: 5) {
+
                     Image(systemName: "person.3")
                         .font(.system(size: 12))
 
                     Text("Up to \(venue.capacity) guests")
                         .font(.system(size: 12))
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(AppTheme.espresso)
 
                 Text(venue.priceTier.displayName)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppTheme.espresso)
             }
             .frame(
                 maxWidth: .infinity,
                 alignment: .leading
             )
 
+            // Save or remove the venue from Favorites
             Button {
+
                 favorites.toggle(venue)
+
             } label: {
-                Image(systemName: favorites.isSaved(venue) ? "heart.fill" : "heart")
-                    .font(.system(size: 21))
-                    .foregroundStyle(.black)
+
+                Image(
+                    systemName: favorites.isSaved(venue)
+                        ? "heart.fill"
+                        : "heart"
+                )
+                .font(.system(size: 21))
+                .foregroundStyle(AppTheme.terracotta)
             }
             .buttonStyle(.plain)
         }
         .padding(10)
-        .background(Color.white)
+        .background(
+            RoundedRectangle(
+                cornerRadius: AppTheme.cardRadius
+            )
+            .fill(AppTheme.cardBackground)
+        )
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.black, lineWidth: 1)
+            RoundedRectangle(
+                cornerRadius: AppTheme.cardRadius
+            )
+            .stroke(
+                AppTheme.border,
+                lineWidth: 0.8
+            )
+        )
+        .shadow(
+            color: AppTheme.shadow,
+            radius: 4,
+            x: 0,
+            y: 2
         )
     }
 
-    //Venue Image
+    // MARK: - Venue Image
 
     private func venueImage(venue: Venue) -> some View {
+
         Group {
 
             if let imageName = venue.mainImageName {
@@ -224,24 +301,27 @@ struct VenueView: View {
 
                 ZStack {
 
-                    Color.gray.opacity(0.15)
+                    AppTheme.placeholderBackground
 
                     Image(systemName: "building.2")
                         .font(.system(size: 28))
-                        .foregroundStyle(.gray)
+                        .foregroundStyle(AppTheme.espresso)
                 }
             }
         }
         .frame(width: 94, height: 94)
         .clipShape(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(
+                cornerRadius: AppTheme.imageRadius
+            )
         )
     }
 }
 
-//Preview
+// MARK: - Preview
 
 #Preview {
+
     VenueView()
         .environmentObject(FavoritesStore())
 }

@@ -1,24 +1,25 @@
 //
 //  VenueData.swift
 //  VenueProject
+//
 
 import Foundation
 
 struct VenueData {
-    
-    // Photos will be added once usage permission has been established.
 
     static let venues: [Venue] = [
 
-        //Marble Bar
+        // MARK: - Marble Bar
 
         Venue(
             id: UUID(
                 uuidString: "00000000-0000-0000-0000-000000000001"
             )!,
+
             name: "Marble Bar",
             location: "Detroit, MI",
             address: "1501 Holden St, Detroit, MI 48208",
+
             description: """
             Marble Bar is a community-focused music and nightlife \
             venue featuring an indoor ballroom and a covered outdoor \
@@ -26,32 +27,41 @@ struct VenueData {
             it offers a unique atmosphere for parties, celebrations, \
             and social gatherings.
             """,
-            imageNames: [],
+
+            imageNames: [
+                "marble_bar_1"
+            ],
+
             capacity: 300,
             squareFootage: 4000,
             priceTier: .moderate,
+
             eventTypes: [
                 .party
             ],
+
             amenities: [
                 .barArea,
                 .outdoorSpace,
                 .equipment
             ],
+
             phoneNumber: "(313) 338-3674",
             email: nil,
             website: "https://themarblebar.com/"
         ),
 
-        //Lincoln Factory
+        // MARK: - Lincoln Factory
 
         Venue(
             id: UUID(
                 uuidString: "00000000-0000-0000-0000-000000000002"
             )!,
+
             name: "Lincoln Factory",
             location: "Detroit, MI",
             address: "1331 Holden St, Detroit, MI 48202",
+
             description: """
             Lincoln Factory is a historic industrial event venue \
             located in a former automotive factory. Its distinctive \
@@ -59,15 +69,22 @@ struct VenueData {
             weddings, music events, corporate gatherings, and \
             celebrations.
             """,
-            imageNames: [],
+
+            imageNames: [
+                "lincoln_factory_1",
+                "lincoln_factory_2"
+            ],
+
             capacity: 400,
             squareFootage: 8000,
             priceTier: .expensive,
+
             eventTypes: [
                 .party,
                 .wedding,
                 .corporate
             ],
+
             amenities: [
                 .catering,
                 .barArea,
@@ -75,20 +92,23 @@ struct VenueData {
                 .parking,
                 .equipment
             ],
+
             phoneNumber: nil,
             email: nil,
             website: "https://thelincolnfactory.com/"
         ),
 
-        //TV Lounge
+        // MARK: - TV Lounge
 
         Venue(
             id: UUID(
                 uuidString: "00000000-0000-0000-0000-000000000003"
             )!,
+
             name: "TV Lounge",
             location: "Detroit, MI",
             address: "2548 Grand River Ave, Detroit, MI 48201",
+
             description: """
             TV Lounge is an established Detroit nightlife venue \
             known for its electronic music, dedicated sound system, \
@@ -96,33 +116,42 @@ struct VenueData {
             a unique setting for parties, music events, and \
             social celebrations.
             """,
-            imageNames: [],
+
+            imageNames: [
+                "tv_lounge_1"
+            ],
+
             capacity: 250,
             squareFootage: 3500,
             priceTier: .moderate,
+
             eventTypes: [
                 .party
             ],
+
             amenities: [
                 .barArea,
                 .outdoorSpace,
                 .equipment,
                 .wifi
             ],
+
             phoneNumber: "(313) 965-4789",
             email: "hello@tvloungedetroit.com",
             website: "https://www.tvloungedetroit.com/"
         ),
 
-        //Tangent Gallery
+        // MARK: - Tangent Gallery
 
         Venue(
             id: UUID(
                 uuidString: "00000000-0000-0000-0000-000000000004"
             )!,
+
             name: "Tangent Gallery",
             location: "Detroit, MI",
             address: "715 E Milwaukee St, Detroit, MI 48202",
+
             description: """
             Tangent Gallery and Hastings Street Ballroom is a \
             multidisciplinary arts and entertainment venue featuring \
@@ -131,16 +160,22 @@ struct VenueData {
             a flexible setting for celebrations, exhibitions, \
             meetings, and community events.
             """,
-            imageNames: [],
+
+            imageNames: [
+                "tangent_gallery_1"
+            ],
+
             capacity: 200,
             squareFootage: 11000,
             priceTier: .expensive,
+
             eventTypes: [
                 .party,
                 .wedding,
                 .corporate,
                 .meeting
             ],
+
             amenities: [
                 .catering,
                 .barArea,
@@ -149,20 +184,23 @@ struct VenueData {
                 .equipment,
                 .wifi
             ],
+
             phoneNumber: "(313) 873-2955",
             email: "damien.devio.tghsb@gmail.com",
             website: "https://tangentgalleryhsb.squarespace.com/"
         ),
 
-        //Masonic Temple
+        // MARK: - Masonic Temple
 
         Venue(
             id: UUID(
                 uuidString: "00000000-0000-0000-0000-000000000005"
             )!,
+
             name: "Masonic Temple",
             location: "Detroit, MI",
             address: "500 Temple St, Detroit, MI 48201",
+
             description: """
             The Detroit Masonic Temple is a historic landmark \
             featuring elegant architecture, ballrooms, theatres, \
@@ -170,16 +208,22 @@ struct VenueData {
             a sophisticated setting for weddings, corporate events, \
             formal celebrations, and large gatherings.
             """,
-            imageNames: [],
+
+            imageNames: [
+                "masonic_temple_1"
+            ],
+
             capacity: 550,
             squareFootage: 10574,
             priceTier: .luxury,
+
             eventTypes: [
                 .party,
                 .wedding,
                 .corporate,
                 .meeting
             ],
+
             amenities: [
                 .catering,
                 .barArea,
@@ -187,13 +231,14 @@ struct VenueData {
                 .equipment,
                 .wifi
             ],
+
             phoneNumber: "(313) 832-7100",
             email: "events@themasonic.com",
             website: "https://www.themasonic.com/"
         )
     ]
 
-    //Preview Venue
+    // MARK: - Preview Venue
 
     static var sampleVenue: Venue {
         venues[4]

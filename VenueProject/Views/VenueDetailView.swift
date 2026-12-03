@@ -1,12 +1,13 @@
 //
 //  VenueDetailView.swift
 //  VenueProject
+//
 
 import SwiftUI
 
 struct VenueDetailView: View {
 
-    //Properties
+    // MARK: - Properties
 
     let venue: Venue
 
@@ -18,14 +19,16 @@ struct VenueDetailView: View {
     // The shared list of saved venues
     @EnvironmentObject var favorites: FavoritesStore
 
-    //Main View
+    // MARK: - Main View
 
     var body: some View {
+
         VStack(spacing: 0) {
 
             header
 
             ScrollView(.vertical, showsIndicators: true) {
+
                 VStack(alignment: .leading, spacing: 20) {
 
                     imageGallery
@@ -33,14 +36,17 @@ struct VenueDetailView: View {
                     venueInformation
 
                     Divider()
+                        .overlay(AppTheme.border)
 
                     venueHighlights
 
                     Divider()
+                        .overlay(AppTheme.border)
 
                     aboutSection
 
                     Divider()
+                        .overlay(AppTheme.border)
 
                     amenitiesSection
 
@@ -59,33 +65,49 @@ struct VenueDetailView: View {
             maxWidth: .infinity,
             maxHeight: .infinity
         )
-        .background(Color.white)
-        .foregroundStyle(Color.black)
+        .background(
+            AppTheme.background
+                .ignoresSafeArea()
+        )
+        .foregroundStyle(AppTheme.primaryText)
         .preferredColorScheme(.light)
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    //Header
+    // MARK: - Header
 
     private var header: some View {
+
         HStack {
 
             Button {
+
                 dismiss()
+
             } label: {
+
                 Image(systemName: "chevron.left")
                     .font(.system(size: 23))
+                    .foregroundStyle(AppTheme.espresso)
             }
             .buttonStyle(.plain)
 
             Spacer()
 
             Button {
+
                 favorites.toggle(venue)
+
             } label: {
-                Image(systemName: favorites.isSaved(venue) ? "heart.fill" : "heart")
-                    .font(.system(size: 24))
+
+                Image(
+                    systemName: favorites.isSaved(venue)
+                        ? "heart.fill"
+                        : "heart"
+                )
+                .font(.system(size: 24))
+                .foregroundStyle(AppTheme.terracotta)
             }
             .buttonStyle(.plain)
         }
@@ -93,9 +115,10 @@ struct VenueDetailView: View {
         .padding(.vertical, 15)
     }
 
-    //Image Gallery
+    // MARK: - Image Gallery
 
     private var imageGallery: some View {
+
         VStack(spacing: 10) {
 
             ZStack {
@@ -117,7 +140,7 @@ struct VenueDetailView: View {
 
                         ZStack {
 
-                            Color.gray.opacity(0.15)
+                            AppTheme.placeholderBackground
 
                             VStack(spacing: 10) {
 
@@ -127,34 +150,68 @@ struct VenueDetailView: View {
                                 Text("Venue photos coming soon")
                                     .font(.system(size: 13))
                             }
-                            .foregroundStyle(.gray)
+                            .foregroundStyle(AppTheme.espresso)
                         }
                     }
                 }
+
+                // Only show arrows when there are multiple photos
 
                 if venue.imageNames.count > 1 {
 
                     HStack {
 
+                        // Previous image
+
                         Button {
-                            // Previous image action.
+
+                            withAnimation(.easeInOut(duration: 0.25)) {
+
+                                if currentImageIndex > 0 {
+
+                                    currentImageIndex -= 1
+
+                                } else {
+
+                                    currentImageIndex = venue.imageNames.count - 1
+                                }
+                            }
+
                         } label: {
+
                             Image(systemName: "chevron.left.circle.fill")
                                 .font(.system(size: 30))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.ivory)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Previous photo")
 
                         Spacer()
 
+                        // Next image
+
                         Button {
-                            // Next image action.
+
+                            withAnimation(.easeInOut(duration: 0.25)) {
+
+                                if currentImageIndex < venue.imageNames.count - 1 {
+
+                                    currentImageIndex += 1
+
+                                } else {
+
+                                    currentImageIndex = 0
+                                }
+                            }
+
                         } label: {
+
                             Image(systemName: "chevron.right.circle.fill")
                                 .font(.system(size: 30))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.ivory)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Next photo")
                     }
                     .padding(.horizontal, 12)
                 }
@@ -165,8 +222,13 @@ struct VenueDetailView: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.black, lineWidth: 1.5)
+                    .stroke(
+                        AppTheme.border,
+                        lineWidth: 0.8
+                    )
             )
+
+            // Image gallery indicators
 
             if venue.imageNames.count > 1 {
 
@@ -177,8 +239,8 @@ struct VenueDetailView: View {
                         Circle()
                             .fill(
                                 index == currentImageIndex
-                                ? Color.black
-                                : Color.gray.opacity(0.3)
+                                ? AppTheme.terracotta
+                                : AppTheme.sand
                             )
                             .frame(width: 7, height: 7)
                     }
@@ -187,20 +249,23 @@ struct VenueDetailView: View {
         }
     }
 
-    //Venue Information
+    // MARK: - Venue Information
 
     private var venueInformation: some View {
+
         VStack(alignment: .leading, spacing: 8) {
 
             HStack(alignment: .top) {
 
                 Text(venue.name)
                     .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(AppTheme.espresso)
 
                 Spacer()
 
                 Text(venue.priceTier.displayName)
                     .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(AppTheme.espresso)
             }
 
             HStack(spacing: 5) {
@@ -210,17 +275,18 @@ struct VenueDetailView: View {
                 Text(venue.location)
             }
             .font(.system(size: 15))
-            .foregroundStyle(.gray)
+            .foregroundStyle(AppTheme.secondaryText)
 
             Text(venue.address)
                 .font(.system(size: 13))
-                .foregroundStyle(.gray)
+                .foregroundStyle(AppTheme.secondaryText)
         }
     }
 
-    //Venue Highlights
+    // MARK: - Venue Highlights
 
     private var venueHighlights: some View {
+
         HStack(spacing: 0) {
 
             highlightItem(
@@ -258,6 +324,8 @@ struct VenueDetailView: View {
         .padding(.vertical, 5)
     }
 
+    // MARK: - Highlight Item
+
     private func highlightItem(
         icon: String,
         title: String
@@ -267,30 +335,38 @@ struct VenueDetailView: View {
 
             Image(systemName: icon)
                 .font(.system(size: 23))
+                .foregroundStyle(AppTheme.espresso)
 
             Text(title)
                 .font(.system(size: 12))
                 .multilineTextAlignment(.center)
+                .foregroundStyle(AppTheme.espresso)
         }
         .frame(maxWidth: .infinity)
     }
 
+    // MARK: - Highlight Divider
+
     private var highlightDivider: some View {
+
         Rectangle()
-            .fill(Color.gray.opacity(0.3))
+            .fill(AppTheme.border)
             .frame(width: 1, height: 45)
     }
 
-    //About Section
+    // MARK: - About Section
 
     private var aboutSection: some View {
+
         VStack(alignment: .leading, spacing: 12) {
 
             Text("About")
                 .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(AppTheme.espresso)
 
             Text(venue.description)
                 .font(.system(size: 15))
+                .foregroundStyle(AppTheme.primaryText)
                 .lineSpacing(5)
                 .fixedSize(
                     horizontal: false,
@@ -303,13 +379,15 @@ struct VenueDetailView: View {
         )
     }
 
-    //Amenities Section
+    // MARK: - Amenities Section
 
     private var amenitiesSection: some View {
+
         VStack(alignment: .leading, spacing: 15) {
 
             Text("Amenities")
                 .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(AppTheme.espresso)
 
             LazyVGrid(
                 columns: [
@@ -327,9 +405,11 @@ struct VenueDetailView: View {
                         Image(systemName: amenity.iconName)
                             .font(.system(size: 19))
                             .frame(width: 25)
+                            .foregroundStyle(AppTheme.espresso)
 
                         Text(amenity.displayName)
                             .font(.system(size: 14))
+                            .foregroundStyle(AppTheme.primaryText)
                     }
                 }
             }
@@ -340,22 +420,31 @@ struct VenueDetailView: View {
         )
     }
 
-    //Contact Button
+    // MARK: - Contact Button
 
     private var contactButton: some View {
 
         NavigationLink {
+
             ContactView(venue: venue)
+
         } label: {
 
             Text("Contact Venue")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.espresso)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
-                .background(Color.black)
+                .background(AppTheme.terracotta)
                 .clipShape(
+
                     RoundedRectangle(cornerRadius: 12)
+                )
+                .shadow(
+                    color: AppTheme.shadow,
+                    radius: 4,
+                    x: 0,
+                    y: 2
                 )
         }
         .buttonStyle(.plain)
@@ -363,9 +452,10 @@ struct VenueDetailView: View {
     }
 }
 
-//Preview
+// MARK: - Preview
 
 #Preview {
+
     VenueDetailView(venue: VenueData.sampleVenue)
         .environmentObject(FavoritesStore())
 }

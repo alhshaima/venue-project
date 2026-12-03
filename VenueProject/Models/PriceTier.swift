@@ -1,9 +1,6 @@
 //
 //  PriceTier.swift
 //  VenueProject
-//
-//  Created by Shaima Al-Harethi on 12/1/26.
-//
 
 import Foundation
 

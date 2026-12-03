@@ -1,3 +1,10 @@
+//
+//  ContentView.swift
+//  VenueProject
+//
+//  Detroit Haus
+//
+
 import SwiftUI
 import Combine
 
@@ -29,6 +36,8 @@ class FavoritesStore: ObservableObject {
     }
 }
 
+// MARK: - Content View
+
 struct ContentView: View {
 
     // Which tab is open right now
@@ -45,26 +54,77 @@ struct ContentView: View {
             switch selectedTab {
 
             case .search:
+
                 VenueView()
 
             case .map:
-                Text("Map coming soon")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                MapPlaceholderView()
 
             case .saved:
+
                 FavoritesView()
             }
 
             BottomTabBar(selectedTab: $selectedTab)
         }
-        .background(Color.white)
-        .foregroundStyle(Color.black)
+        .background(AppTheme.background)
+        .foregroundStyle(AppTheme.primaryText)
         .preferredColorScheme(.light)
         .environmentObject(favorites)
     }
 }
 
-// The bottom bar shared by every screen
+// MARK: - Map Placeholder View
+
+struct MapPlaceholderView: View {
+
+    var body: some View {
+
+        VStack(spacing: 0) {
+
+            // Map header
+            ZStack {
+
+                // Centered screen title
+                Text("Map")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(AppTheme.espresso)
+
+                HStack {
+
+                    // Detroit Haus logo
+                    Image("detroit_haus_logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 48, height: 48)
+                        .accessibilityHidden(true)
+
+                    Spacer()
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 15)
+
+            // Temporary map placeholder
+            Text("Map coming soon")
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(
+                    maxWidth: .infinity,
+                    maxHeight: .infinity
+                )
+        }
+        .frame(
+            maxWidth: .infinity,
+            maxHeight: .infinity
+        )
+        .background(AppTheme.background)
+    }
+}
+
+// MARK: - Shared Bottom Navigation Bar
+
 struct BottomTabBar: View {
 
     @Binding var selectedTab: AppTab
@@ -95,9 +155,9 @@ struct BottomTabBar: View {
         .padding(.horizontal, 8)
         .background(
             Capsule()
-                .fill(Color.gray.opacity(0.07))
+                .fill(AppTheme.cardBackground)
                 .shadow(
-                    color: Color.black.opacity(0.06),
+                    color: AppTheme.shadow,
                     radius: 6,
                     x: 0,
                     y: 3
@@ -106,13 +166,30 @@ struct BottomTabBar: View {
         .overlay(
             Capsule()
                 .stroke(
-                    Color.gray.opacity(0.15),
+                    AppTheme.border,
                     lineWidth: 0.5
                 )
         )
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 10)
+    }
+
+    // MARK: - Tab Selection Color
+
+    private func tabColor(for tab: AppTab) -> Color {
+
+        switch tab {
+
+        case .search:
+            return AppTheme.terracotta
+
+        case .map:
+            return AppTheme.amber
+
+        case .saved:
+            return AppTheme.sage
+        }
     }
 
     // One button in the bar
@@ -123,7 +200,9 @@ struct BottomTabBar: View {
     ) -> some View {
 
         Button {
+
             selectedTab = tab
+
         } label: {
 
             VStack(spacing: 4) {
@@ -134,14 +213,18 @@ struct BottomTabBar: View {
                 Text(title)
                     .font(.system(size: 10, weight: .medium))
             }
-            .foregroundStyle(.black)
+            .foregroundStyle(
+                selectedTab == tab
+                ? Color.white
+                : AppTheme.espresso
+            )
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
             .background(
                 Capsule()
                     .fill(
                         selectedTab == tab
-                        ? Color.gray.opacity(0.35)
+                        ? tabColor(for: tab)
                         : Color.clear
                     )
             )
@@ -150,7 +233,8 @@ struct BottomTabBar: View {
     }
 }
 
-// The Saved tab screen
+// MARK: - Favorites View
+
 struct FavoritesView: View {
 
     // The shared list of saved venues
@@ -164,6 +248,7 @@ struct FavoritesView: View {
         var list: [Venue] = []
 
         for venue in allVenues {
+
             if favorites.isSaved(venue) {
                 list.append(venue)
             }
@@ -171,6 +256,8 @@ struct FavoritesView: View {
 
         return list
     }
+
+    // MARK: - Main View
 
     var body: some View {
 
@@ -181,8 +268,11 @@ struct FavoritesView: View {
                 header
 
                 if savedVenues.isEmpty {
+
                     emptyMessage
+
                 } else {
+
                     venueList
                 }
             }
@@ -190,42 +280,57 @@ struct FavoritesView: View {
                 maxWidth: .infinity,
                 maxHeight: .infinity
             )
-            .background(Color.white)
-            .foregroundStyle(Color.black)
+            .background(AppTheme.background)
+            .foregroundStyle(AppTheme.primaryText)
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    // Title and heart at the top
+    // MARK: - Header
+
     private var header: some View {
 
-        HStack {
+        ZStack {
 
+            // Centered screen title
             Text("Favorites")
                 .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(AppTheme.primaryText)
 
-            Spacer()
+            HStack {
 
-            Image(systemName: "heart.fill")
-                .font(.system(size: 26))
+                // Detroit Haus logo
+                Image("detroit_haus_logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
+
+                Spacer()
+
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 26))
+                    .foregroundStyle(AppTheme.favoriteColor)
+            }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 15)
+        .padding(.top, 10)
         .padding(.bottom, 15)
     }
 
-    // Shown when nothing is saved yet
+    // MARK: - Empty Favorites Message
+
     private var emptyMessage: some View {
 
         VStack(spacing: 10) {
 
             Image(systemName: "heart")
                 .font(.system(size: 40))
-                .foregroundStyle(.gray)
+                .foregroundStyle(AppTheme.favoriteColor)
 
             Text("No saved venues yet")
                 .font(.system(size: 16))
-                .foregroundStyle(.gray)
+                .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(
             maxWidth: .infinity,
@@ -233,7 +338,8 @@ struct FavoritesView: View {
         )
     }
 
-    // The list of saved venue cards
+    // MARK: - Saved Venue List
+
     private var venueList: some View {
 
         ScrollView {
@@ -243,8 +349,11 @@ struct FavoritesView: View {
                 ForEach(savedVenues) { venue in
 
                     NavigationLink {
+
                         VenueDetailView(venue: venue)
+
                     } label: {
+
                         venueCard(venue: venue)
                     }
                     .buttonStyle(.plain)
@@ -255,19 +364,33 @@ struct FavoritesView: View {
         }
     }
 
-    // One saved venue card
+    // MARK: - Saved Venue Card
+
     private func venueCard(venue: Venue) -> some View {
 
         HStack(alignment: .top, spacing: 12) {
 
-            // Photo placeholder
-            ZStack {
+            // Venue photograph
+            Group {
 
-                Color.gray.opacity(0.15)
+                if let imageName = venue.mainImageName {
 
-                Image(systemName: "building.2")
-                    .font(.system(size: 28))
-                    .foregroundStyle(.gray)
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFill()
+
+                } else {
+
+                    // Placeholder if no photograph is available
+                    ZStack {
+
+                        AppTheme.placeholderBackground
+
+                        Image(systemName: "building.2")
+                            .font(.system(size: 28))
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                }
             }
             .frame(width: 94, height: 94)
             .clipShape(
@@ -278,10 +401,11 @@ struct FavoritesView: View {
 
                 Text(venue.name)
                     .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(AppTheme.primaryText)
 
                 Text(venue.location)
                     .font(.system(size: 13))
-                    .foregroundStyle(.gray)
+                    .foregroundStyle(AppTheme.secondaryText)
 
                 HStack(spacing: 5) {
 
@@ -291,9 +415,11 @@ struct FavoritesView: View {
                     Text("Up to \(venue.capacity) guests")
                         .font(.system(size: 12))
                 }
+                .foregroundStyle(AppTheme.primaryText)
 
                 Text(venue.priceTier.displayName)
                     .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(AppTheme.primaryText)
             }
             .frame(
                 maxWidth: .infinity,
@@ -302,21 +428,36 @@ struct FavoritesView: View {
 
             // Tapping the heart removes it from Favorites
             Button {
+
                 favorites.toggle(venue)
+
             } label: {
+
                 Image(systemName: "heart.fill")
                     .font(.system(size: 21))
+                    .foregroundStyle(AppTheme.favoriteColor)
             }
             .buttonStyle(.plain)
         }
         .padding(10)
-        .background(Color.white)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(AppTheme.cardBackground)
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.black, lineWidth: 1)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
+        .shadow(
+            color: AppTheme.shadow,
+            radius: 4,
+            x: 0,
+            y: 2
         )
     }
 }
+
+// MARK: - Preview
 
 #Preview {
     ContentView()
