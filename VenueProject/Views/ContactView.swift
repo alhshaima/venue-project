@@ -4,6 +4,8 @@
 //
 
 import SwiftUI
+import MapKit
+import UIKit
 
 struct ContactView: View {
 
@@ -15,6 +17,15 @@ struct ContactView: View {
 
     // Used to open the phone, mail and web apps
     @Environment(\.openURL) private var openURL
+
+    // Where the venue is on the map
+    @State private var venueLocation: CLLocationCoordinate2D?
+
+    // Which part of the map is showing
+    @State private var position: MapCameraPosition = .automatic
+
+    // Shows the "Copied" message
+    @State private var showCopied = false
 
     // MARK: - Main View
 
@@ -34,7 +45,7 @@ struct ContactView: View {
 
                     availabilityButton
 
-                    mapPlaceholder
+                    venueMap
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -51,6 +62,21 @@ struct ContactView: View {
         )
         .foregroundStyle(AppTheme.primaryText)
         .preferredColorScheme(.light)
+        .overlay(alignment: .bottom) {
+
+            if showCopied {
+
+                Text("Copied")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+                    .background(AppTheme.espresso)
+                    .clipShape(Capsule())
+                    .padding(.bottom, 30)
+                    .transition(.opacity)
+            }
+        }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
     }
@@ -257,6 +283,68 @@ struct ContactView: View {
             )
         }
         .buttonStyle(.plain)
+        .contextMenu {
+
+            // Hold down on a row to see this
+            Button {
+
+                copyText(subtitle)
+
+            } label: {
+
+                Label("Copy", systemImage: "doc.on.doc")
+            }
+        }
+    }
+
+    // Put the text on the clipboard and show "Copied" for a moment
+    private func copyText(_ text: String) {
+
+        UIPasteboard.general.string = text
+
+        withAnimation {
+            showCopied = true
+        }
+
+        Task {
+
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+
+            withAnimation {
+                showCopied = false
+            }
+        }
+    }
+
+    // Start an email to the venue asking about availability
+    private func requestAvailability() {
+
+        if let email = venue.email {
+
+            let subject = "Availability request for \(venue.name)"
+
+            let body = "Hi, I would like to check if \(venue.name) is available for my event.\n\nEvent type:\nDate:\nNumber of guests:\n\nThank you!"
+
+            let subjectText = subject.addingPercentEncoding(
+                withAllowedCharacters: .urlQueryAllowed
+            ) ?? ""
+
+            let bodyText = body.addingPercentEncoding(
+                withAllowedCharacters: .urlQueryAllowed
+            ) ?? ""
+
+            openLink("mailto:\(email)?subject=\(subjectText)&body=\(bodyText)")
+
+        } else if let phone = venue.phoneNumber {
+
+            // No email, so call instead
+            callVenue(phone: phone)
+
+        } else if let website = venue.website {
+
+            // No email or phone, so open the website
+            openLink(website)
+        }
     }
 
     // MARK: - Request Availability Button
@@ -265,7 +353,7 @@ struct ContactView: View {
 
         Button {
 
-            // Availability request functionality later
+            requestAvailability()
 
         } label: {
 
@@ -294,102 +382,113 @@ struct ContactView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Static Map Placeholder
+    // MARK: - Venue Map
 
-    private var mapPlaceholder: some View {
+    private var venueMap: some View {
 
-        ZStack {
+        Map(position: $position, interactionModes: []) {
 
-            RoundedRectangle(cornerRadius: 14)
-                .fill(AppTheme.sand.opacity(0.45))
+            // Only show the pin once we found the location
+            if let location = venueLocation {
 
-            GeometryReader { geometry in
+                Annotation(
+                    "",
+                    coordinate: location,
+                    anchor: .center
+                ) {
 
-                let width = geometry.size.width
+                    ZStack {
 
-                let height = geometry.size.height
+                        Circle()
+                            .fill(AppTheme.terracotta)
+                            .frame(width: 38, height: 38)
+                            .overlay(
+                                Circle()
+                                    .stroke(Color.white, lineWidth: 2)
+                            )
+                            .shadow(
+                                color: AppTheme.shadow,
+                                radius: 3,
+                                x: 0,
+                                y: 2
+                            )
 
-                Path { path in
-
-                    // Horizontal streets
-
-                    for index in 0..<7 {
-
-                        let y = CGFloat(index) * height / 6
-
-                        path.move(
-                            to: CGPoint(x: 0, y: y)
-                        )
-
-                        path.addLine(
-                            to: CGPoint(x: width, y: y)
-                        )
-                    }
-
-                    // Vertical streets
-
-                    for index in 0..<9 {
-
-                        let x = CGFloat(index) * width / 8
-
-                        path.move(
-                            to: CGPoint(x: x, y: 0)
-                        )
-
-                        path.addLine(
-                            to: CGPoint(x: x, y: height)
-                        )
+                        Image(systemName: "building.2.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Color.white)
                     }
                 }
-                .stroke(
-                    AppTheme.ivory.opacity(0.95),
-                    lineWidth: 5
-                )
-                .rotationEffect(.degrees(-25))
-                .scaleEffect(1.5)
-
-                // Main diagonal street
-
-                Path { path in
-
-                    path.move(
-                        to: CGPoint(
-                            x: 0,
-                            y: height * 0.8
-                        )
-                    )
-
-                    path.addLine(
-                        to: CGPoint(
-                            x: width,
-                            y: height * 0.2
-                        )
-                    )
-                }
-                .stroke(
-                    AppTheme.ivory,
-                    lineWidth: 10
-                )
             }
-
-            Image(systemName: "mappin.circle.fill")
-                .font(.system(size: 35))
-                .foregroundStyle(AppTheme.terracotta)
-                .offset(x: 35, y: -15)
         }
+        .mapStyle(
+            .standard(
+                elevation: .flat,
+                pointsOfInterest: .excludingAll
+            )
+        )
         .frame(height: 180)
         .clipShape(
             RoundedRectangle(cornerRadius: 14)
         )
-        .overlay {
-
+        .overlay(
             RoundedRectangle(cornerRadius: 14)
-                .stroke(
-                    AppTheme.border,
-                    lineWidth: 0.8
-                )
+                .stroke(AppTheme.border, lineWidth: 0.8)
+        )
+        // Tapping the map opens the Maps app
+        .onTapGesture {
+            openAddress()
         }
-        .accessibilityLabel("Map placeholder")
+        .task {
+            await findLocation()
+        }
+        .accessibilityLabel("Map showing \(venue.name)")
+    }
+
+    // Turn the venue address into a map location
+    private func findLocation() async {
+
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = venue.address
+
+        // Search near Detroit
+        request.region = MKCoordinateRegion(
+            center: CLLocationCoordinate2D(
+                latitude: 42.35,
+                longitude: -83.07
+            ),
+            span: MKCoordinateSpan(
+                latitudeDelta: 0.3,
+                longitudeDelta: 0.3
+            )
+        )
+
+        let search = MKLocalSearch(request: request)
+
+        do {
+
+            let response = try await search.start()
+
+            if let item = response.mapItems.first {
+
+                let coordinate = item.location.coordinate
+
+                venueLocation = coordinate
+
+                // Zoom in close on the venue
+                position = .region(
+                    MKCoordinateRegion(
+                        center: coordinate,
+                        span: MKCoordinateSpan(
+                            latitudeDelta: 0.01,
+                            longitudeDelta: 0.01
+                        )
+                    )
+                )
+            }
+
+        } catch {
+            // Address not found, the map stays without a pin
+        }
     }
 }
 

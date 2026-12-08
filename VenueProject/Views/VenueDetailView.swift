@@ -19,6 +19,9 @@ struct VenueDetailView: View {
     // The shared list of saved venues
     @EnvironmentObject var favorites: FavoritesStore
 
+    // Used to open the Maps app
+    @Environment(\.openURL) private var openURL
+
     // MARK: - Main View
 
     var body: some View {
@@ -49,6 +52,8 @@ struct VenueDetailView: View {
                         .overlay(AppTheme.border)
 
                     amenitiesSection
+
+                    directionsButton
 
                     contactButton
                 }
@@ -418,6 +423,49 @@ struct VenueDetailView: View {
             maxWidth: .infinity,
             alignment: .leading
         )
+    }
+
+    // MARK: - Directions Button
+
+    private var directionsButton: some View {
+
+        Button {
+            openDirections()
+        } label: {
+
+            HStack(spacing: 8) {
+
+                Image(systemName: "arrow.triangle.turn.up.right.diamond")
+
+                Text("Get Directions")
+                    .font(.system(size: 16, weight: .semibold))
+            }
+            .foregroundStyle(AppTheme.espresso)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 15)
+            .background(Color.white)
+            .clipShape(
+                RoundedRectangle(cornerRadius: 12)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(AppTheme.border, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 5)
+    }
+
+    // Open Apple Maps with directions to this venue
+    private func openDirections() {
+
+        let encoded = venue.address.addingPercentEncoding(
+            withAllowedCharacters: .urlQueryAllowed
+        ) ?? ""
+
+        if let url = URL(string: "https://maps.apple.com/?daddr=\(encoded)") {
+            openURL(url)
+        }
     }
 
     // MARK: - Contact Button

@@ -14,7 +14,7 @@ struct VenueView: View {
     @State private var searchText = ""
 
     // The filters picked on the filter screen
-    @StateObject private var filters = FilterStore()
+    @EnvironmentObject var filters: FilterStore
 
     // Is the filter screen open?
     @State private var showFilters = false
@@ -182,6 +182,15 @@ struct VenueView: View {
 
             LazyVStack(spacing: 14) {
 
+                // Shown when search and filters match nothing
+                if filteredVenues.isEmpty {
+
+                    Text("No venues found")
+                        .font(.system(size: 16))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .padding(.top, 60)
+                }
+
                 ForEach(filteredVenues) { venue in
 
                     // Tapping a card opens the detail screen
@@ -324,4 +333,5 @@ struct VenueView: View {
 
     VenueView()
         .environmentObject(FavoritesStore())
+        .environmentObject(FilterStore())
 }
